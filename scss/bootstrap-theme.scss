@@ -1,0 +1,26 @@
+// RakitSkill — Override Variabel Tema Bootstrap 5.3.3 sesuai Palet PPT (Frost & Deep Teal)
+
+// 1. Palet warna inti dari PPT (Slide 5)
+$primary:            #0D7480; // Deep Teal — Aksen fokus utama, CTA, nav aktif, progress bar
+$secondary:          #4B5E68; // Cool Slate — Teks sekunder & tombol outline netral (kontras AA)
+$light:              #F7F9FA; // Frost — Latar halaman tenang
+$dark:               #1F3038; // Deep Charcoal — Teks utama (>13:1) & footer
+
+// 2. Warna permukaan & teks global
+$body-bg:            #F7F9FA;
+$body-color:         #1F3038;
+$body-emphasis-color:#1F3038;
+$body-secondary-bg:  #ECF0F2; // Pita pemisah section
+$body-tertiary-bg:   #F7F9FA; // Latar tenang
+
+// 3. Garis pemisah & komponen (1px solid tegas)
+$border-color:       #D5DFE4;
+$card-bg:            #FFFFFF;
+$card-border-color:  #D5DFE4;
+$input-bg:           #FFFFFF;
+$modal-content-bg:   #FFFFFF;
+$offcanvas-bg-color: #FFFFFF;
+$list-group-bg:      transparent;
+
+// 4. Impor penuh Bootstrap 5.3.3 dari node_modules (offline)
+@import "../node_modules/bootstrap/scss/bootstrap";

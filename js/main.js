@@ -236,9 +236,31 @@ function bindEvents() {
     }
 
     const navbarNav = document.getElementById("navbarNav");
-    if (navbarNav) {
-        navbarNav.querySelectorAll(".nav-link").forEach((link) => {
+    const navLinks = navbarNav
+        ? Array.from(navbarNav.querySelectorAll('.nav-link[href^="#"]'))
+        : [];
+
+    const setActiveNavLink = (sectionId) => {
+        navLinks.forEach((link) => {
+            const isActive = link.getAttribute("href") === `#${sectionId}`;
+            link.classList.toggle("active", isActive);
+            if (isActive) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    if (navLinks.length > 0) {
+        navLinks.forEach((link) => {
             link.addEventListener("click", () => {
+                const href = link.getAttribute("href") || "";
+                const sectionId = href.startsWith("#") ? href.slice(1) : "";
+                if (sectionId) {
+                    setActiveNavLink(sectionId);
+                }
+
                 if (window.innerWidth >= 992 || !navbarNav.classList.contains("show")) {
                     return;
                 }
@@ -250,6 +272,36 @@ function bindEvents() {
                 }
             });
         });
+
+        const sectionIds = ["hero", ...navLinks
+            .map((link) => (link.getAttribute("href") || "").slice(1))
+            .filter(Boolean)];
+        const sections = sectionIds
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+
+        const syncActiveNav = () => {
+            const offset = 140;
+            let currentId = "hero";
+            sections.forEach((section) => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= offset && rect.bottom > offset) {
+                    currentId = section.id;
+                }
+            });
+            const hasMatchingLink = navLinks.some((link) => link.getAttribute("href") === `#${currentId}`);
+            if (hasMatchingLink) {
+                setActiveNavLink(currentId);
+            } else {
+                navLinks.forEach((link) => {
+                    link.classList.remove("active");
+                    link.removeAttribute("aria-current");
+                });
+            }
+        };
+
+        window.addEventListener("scroll", syncActiveNav, { passive: true });
+        syncActiveNav();
     }
 
     const resetBtn = document.getElementById("btn-reset-target");

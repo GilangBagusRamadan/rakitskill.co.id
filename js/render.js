@@ -66,20 +66,18 @@ function renderPriorityCard(modul) {
         <article class="card bg-white border rounded-2 h-100 overflow-hidden">
             ${renderCardImage(modul)}
             <div class="card-body d-flex flex-column p-4">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
-                        ${modul.isPriority ? "PRIORITAS UTBK" : escapeHtml(modul.subtes.toUpperCase())}: ${escapeHtml(modul.kodeSubtes)}
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-2 mb-2 border-bottom">
+                    <span class="small fw-bold text-primary text-uppercase">
+                        ${modul.isPriority ? "Prioritas UTBK" : escapeHtml(modul.subtes)}: ${escapeHtml(modul.kodeSubtes)}
                     </span>
-                    <span class="badge bg-light text-dark border">${escapeHtml(modul.tingkat)}</span>
+                    <span class="small fw-semibold text-secondary">${escapeHtml(modul.tingkat)}</span>
                 </div>
 
                 <h3 class="h4 fw-bold mb-2">${escapeHtml(modul.judul)}</h3>
                 <p class="text-secondary small mb-3">${escapeHtml(modul.deskripsi)}</p>
 
-                <div class="d-flex flex-wrap gap-2 small text-secondary fw-semibold mb-3">
-                    <span class="badge bg-body-secondary text-dark border px-2 py-1">${modul.jumlahBab} Bab</span>
-                    <span class="badge bg-body-secondary text-dark border px-2 py-1">${modul.jumlahSoal} Soal</span>
-                    <span class="badge bg-body-secondary text-dark border px-2 py-1">Estimasi ${modul.estimasiJam} Jam</span>
+                <div class="small text-secondary fw-medium mb-3">
+                    ${modul.jumlahBab} Bab <span class="text-body-tertiary px-1">|</span> ${modul.jumlahSoal} Soal <span class="text-body-tertiary px-1">|</span> Estimasi ${modul.estimasiJam} Jam
                 </div>
 
                 ${
@@ -123,12 +121,12 @@ function renderStandardCard(modul) {
         <article class="card bg-white border rounded-2 h-100 overflow-hidden">
             ${renderCardImage(modul)}
             <div class="card-body d-flex flex-column p-3">
-                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <div class="d-flex justify-content-between align-items-center gap-2 pb-2 mb-2 border-bottom">
+                    <span class="small fw-bold text-primary text-uppercase">
                         ${escapeHtml(modul.subtes)}: ${escapeHtml(modul.kodeSubtes)}
                     </span>
-                    <span class="small text-secondary fw-semibold text-nowrap">
-                        ${modul.jumlahBab} Bab • ${modul.estimasiJam} Jam
+                    <span class="small text-secondary fw-medium text-nowrap">
+                        ${modul.jumlahBab} Bab · ${modul.estimasiJam} Jam
                     </span>
                 </div>
 
@@ -137,7 +135,7 @@ function renderStandardCard(modul) {
 
                 <div class="d-flex justify-content-between align-items-center small text-secondary mb-3">
                     <span>${modul.jumlahSoal} Soal Latihan</span>
-                    <span class="badge bg-light text-dark border">${escapeHtml(modul.tingkat)}</span>
+                    <span class="fw-medium">${escapeHtml(modul.tingkat)}</span>
                 </div>
 
                 <div class="d-grid d-sm-flex gap-2 mt-auto">
@@ -421,8 +419,8 @@ export function renderModuleModal(modul) {
                         <div>
                             <div class="fw-semibold">${String(bab.nomor).padStart(2, "0")}. ${escapeHtml(bab.judulBab)}</div>
                         </div>
-                        <span class="badge bg-body-secondary text-dark border text-nowrap ms-2">
-                            ${bab.jumlahSoal} soal, ${bab.estimasiMenit} menit
+                        <span class="small text-secondary text-nowrap ms-2">
+                            ${bab.jumlahSoal} soal · ${bab.estimasiMenit} menit
                         </span>
                     </li>
                 `
@@ -443,13 +441,8 @@ export function renderModuleModal(modul) {
                     `
                     : ""
             }
-            <div class="d-flex flex-wrap gap-2 small fw-semibold mb-3">
-                <span class="badge bg-light text-dark border px-3 py-2">${modul.jumlahBab} Bab</span>
-                <span class="badge bg-light text-dark border px-3 py-2">${modul.jumlahSoal} Latihan Soal</span>
-                <span class="badge bg-light text-dark border px-3 py-2">Estimasi ${modul.estimasiJam} Jam</span>
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
-                    Tingkat: ${escapeHtml(modul.tingkat)}
-                </span>
+            <div class="border-top border-bottom py-2 mb-3 small text-secondary fw-medium">
+                ${modul.jumlahBab} Bab <span class="text-body-tertiary px-1">|</span> ${modul.jumlahSoal} Latihan Soal <span class="text-body-tertiary px-1">|</span> Estimasi ${modul.estimasiJam} Jam <span class="text-body-tertiary px-1">|</span> Tingkat: <strong class="text-dark">${escapeHtml(modul.tingkat)}</strong>
             </div>
             <p class="text-secondary small mb-3">${escapeHtml(modul.deskripsi)}</p>
             <h3 class="h6 fw-bold mb-2">Rincian Bab Silabus</h3>

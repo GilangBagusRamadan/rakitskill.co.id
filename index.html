@@ -11,7 +11,7 @@
 <body class="bg-light text-dark">
 
     <!-- Header & Navbar -->
-    <header class="sticky-top bg-white border-bottom bg-opacity-50">
+    <header class="sticky-top bg-white border-bottom bg-opacity-75">
         <nav class="navbar navbar-expand-lg navbar-light py-2" aria-label="Navigasi Utama">
             <div class="container">
                 <a class="navbar-brand fw-bold text-primary d-flex align-items-center w-25" href="#hero">
@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="collapse navbar-collapse order-lg-2" id="navbarNav">
-                    <ul class="navbar-nav ms-auto me-lg-3 mb-2 mb-lg-0">
+                    <ul class="navbar-nav ms-auto me-lg-3 mb-2 mb-lg-0 gap-lg-1">
                         <li class="nav-item">
                             <a class="nav-link py-2" href="#katalog">Katalog Ujian</a>
                         </li>
@@ -74,11 +74,9 @@
                             di browser kamu tanpa perlu login.
                         </p>
 
-                        <div class="d-flex flex-wrap gap-3 text-secondary small fw-semibold mb-4">
-                            <span class="badge bg-light text-dark border px-3 py-2">12 Modul Terkurasi</span>
-                            <span class="badge bg-light text-dark border px-3 py-2">163 Soal Latihan</span>
-                            <span class="badge bg-light text-dark border px-3 py-2">Simpan Lokal</span>
-                        </div>
+                        <p class="small fw-semibold text-secondary border-top border-bottom py-2 mb-4">
+                            12 Modul Terkurasi <span class="text-body-tertiary px-2">|</span> 163 Soal Latihan <span class="text-body-tertiary px-2">|</span> Simpan Lokal (Tanpa Akun)
+                        </p>
 
                         <div class="d-flex flex-column flex-sm-row gap-2">
                             <a href="#katalog" class="btn btn-primary btn-lg w-100 py-2">
@@ -331,7 +329,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <div>
-                        <span class="badge bg-primary-subtle text-primary mb-1" id="modal-kode">KODE</span>
+                        <div class="small fw-bold text-primary text-uppercase mb-1" id="modal-kode">KODE</div>
                         <h2 class="modal-title h5 fw-bold" id="modalPreviewLabel">Judul Modul</h2>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup modal"></button>

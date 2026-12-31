@@ -235,6 +235,23 @@ function bindEvents() {
         exportBtn.addEventListener("click", exportTargetSummary);
     }
 
+    const navbarNav = document.getElementById("navbarNav");
+    if (navbarNav) {
+        navbarNav.querySelectorAll(".nav-link").forEach((link) => {
+            link.addEventListener("click", () => {
+                if (window.innerWidth >= 992 || !navbarNav.classList.contains("show")) {
+                    return;
+                }
+                const collapseInstance = window.bootstrap?.Collapse?.getInstance(navbarNav);
+                if (collapseInstance) {
+                    collapseInstance.hide();
+                } else {
+                    navbarNav.classList.remove("show");
+                }
+            });
+        });
+    }
+
     const resetBtn = document.getElementById("btn-reset-target");
     if (resetBtn) {
         resetBtn.addEventListener("click", () => {

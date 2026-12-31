@@ -24,7 +24,8 @@ export const appState = {
     durasi: DEFAULT_FILTERS.durasi,
     sortBy: DEFAULT_FILTERS.sortBy,
     targets: [], // Array<{ id: string, completed: boolean, addedAt: string }>
-    activeModalModuleId: null
+    activeModalModuleId: null,
+    quizStateByModuleId: {}
 };
 
 /**

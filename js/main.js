@@ -198,6 +198,100 @@ function bindEvents() {
         }
         modalEl.addEventListener("hidden.bs.modal", () => {
             appState.activeModalModuleId = null;
+            modalEl.querySelectorAll("iframe").forEach((frame) => {
+                const src = frame.getAttribute("src");
+                if (src) {
+                    frame.setAttribute("src", src);
+                }
+            });
+        });
+
+        modalEl.addEventListener("change", (event) => {
+            const answerInput = event.target.closest('[data-action="quiz-answer"]');
+            if (!answerInput) {
+                return;
+            }
+            const { moduleId, questionId, optionIndex } = answerInput.dataset;
+            const modul = appState.modules.find((item) => item.id === moduleId);
+            const quiz = modul?.kuisModul;
+            if (!modul || !quiz || !Array.isArray(quiz.soal)) {
+                return;
+            }
+            const soal = quiz.soal.find((item) => item.id === questionId);
+            if (!soal) {
+                return;
+            }
+
+            const prev = appState.quizStateByModuleId[moduleId] || {
+                index: 0,
+                answers: {},
+                score: 0,
+                finished: false
+            };
+            if (typeof prev.answers[questionId] === "number") {
+                return;
+            }
+
+            const selected = Number(optionIndex);
+            if (!Number.isInteger(selected) || selected < 0 || selected >= soal.opsi.length) {
+                return;
+            }
+
+            const answers = { ...prev.answers, [questionId]: selected };
+            const score = quiz.soal.reduce((acc, item) => acc + (answers[item.id] === item.jawabanIndex ? 1 : 0), 0);
+            appState.quizStateByModuleId[moduleId] = { ...prev, answers, score };
+            renderModuleModal(modul);
+        });
+
+        modalEl.addEventListener("click", (event) => {
+            const nextBtn = event.target.closest('[data-action="quiz-next"]');
+            if (nextBtn) {
+                const { moduleId } = nextBtn.dataset;
+                const modul = appState.modules.find((item) => item.id === moduleId);
+                const quiz = modul?.kuisModul;
+                if (!modul || !quiz || !Array.isArray(quiz.soal) || quiz.soal.length === 0) {
+                    return;
+                }
+                const prev = appState.quizStateByModuleId[moduleId] || {
+                    index: 0,
+                    answers: {},
+                    score: 0,
+                    finished: false
+                };
+                const currentSoal = quiz.soal[Math.min(prev.index || 0, quiz.soal.length - 1)];
+                if (typeof prev.answers[currentSoal.id] !== "number") {
+                    return;
+                }
+
+                const nextIndex = (prev.index || 0) + 1;
+                const finished = nextIndex >= quiz.soal.length;
+                const score = quiz.soal.reduce((acc, item) => acc + (prev.answers[item.id] === item.jawabanIndex ? 1 : 0), 0);
+                appState.quizStateByModuleId[moduleId] = {
+                    ...prev,
+                    index: finished ? prev.index : nextIndex,
+                    score,
+                    finished
+                };
+                renderModuleModal(modul);
+                return;
+            }
+
+            const restartBtn = event.target.closest('[data-action="quiz-restart"]');
+            if (!restartBtn) {
+                return;
+            }
+            const { moduleId } = restartBtn.dataset;
+            const modul = appState.modules.find((item) => item.id === moduleId);
+            if (!modul) {
+                return;
+            }
+            appState.quizStateByModuleId[moduleId] = {
+                index: 0,
+                answers: {},
+                score: 0,
+                finished: false
+            };
+            renderModuleModal(modul);
         });
     }
 

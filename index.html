@@ -200,18 +200,17 @@
             </div>
         </section>
 
-        <!-- Section 04: Alur Belajar & Form Request Modul -->
+        <!-- Section 04: Alur Belajar -->
         <section id="alur-belajar" class="bg-white border-top py-5">
             <div class="container">
-                <div class="row g-5">
-                    <!-- Kolom Kiri: Alur Belajar Terukur -->
-                    <div class="col-12 col-lg-6">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-8">
                         <h2 class="h3 fw-bold mb-3">Alur Belajar Terukur</h2>
                         <p class="text-secondary mb-4">
                             Tiga langkah sederhana agar sesi belajarmu tetap fokus tanpa kebingungan memilih materi.
                         </p>
 
-                        <ol class="list-group list-group-flush border-top border-bottom mb-4">
+                        <ol class="list-group list-group-flush border-top border-bottom mb-0">
                             <li class="list-group-item px-0 py-3">
                                 <div class="fw-bold text-primary mb-1">1. Filter & Pilih Modul</div>
                                 <div class="small text-secondary">
@@ -233,25 +232,24 @@
                                 </div>
                             </li>
                         </ol>
-
-                        <!-- <div class="alert alert-info mb-0" role="note">
-                            <div class="fw-semibold mb-1">Catatan Validasi Client-Side</div>
-                            <p class="small mb-0">
-                                Form di samping dan seluruh daftar target diproses murni di browser (client-side)
-                                menggunakan validasi JavaScript serta <code>localStorage</code> tanpa mengirim data ke
-                                server eksternal.
-                            </p>
-                        </div> -->
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <!-- Kolom Kanan: Form Request Modul -->
-                    <div class="col-12 col-lg-6" id="request-modul">
-                        <div class="card bg-white border rounded-2 p-4">
-                            <h2 class="h4 fw-bold mb-1">Request Modul Baru</h2>
-                            <p class="small text-secondary mb-4">
+        <!-- Section 05: Request Modul -->
+        <section id="request-modul" class="bg-body-tertiary border-top py-5">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-7">
+                        <div class="mb-4 text-center">
+                            <h2 class="h3 fw-bold mb-2">Request Modul Baru</h2>
+                            <p class="text-secondary mb-0">
                                 Belum menemukan bab yang kamu butuhkan? Ajukan usulan modul di bawah ini.
                             </p>
+                        </div>
 
+                        <div class="card bg-white border rounded-2 p-4">
                             <div id="request-alert" class="d-none" role="status" aria-live="polite"></div>
 
                             <form id="request-form" novalidate>

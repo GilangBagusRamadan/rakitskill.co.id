@@ -389,6 +389,112 @@ export function renderResultIndicator(shownCount, totalCount) {
     indicator.textContent = `Menampilkan ${shownCount} dari ${totalCount} modul (${sourceLabel})`;
 }
 
+function renderQuizBlock(modul) {
+    const quiz = modul.kuisModul;
+    if (!quiz || !Array.isArray(quiz.soal) || quiz.soal.length === 0) {
+        return `
+            <div class="border rounded-2 p-3 bg-body-tertiary small text-secondary">
+                Kuis untuk modul ini belum tersedia.
+            </div>
+        `;
+    }
+
+    const quizState = appState.quizStateByModuleId?.[modul.id] || {
+        index: 0,
+        answers: {},
+        score: 0,
+        finished: false
+    };
+    const total = quiz.soal.length;
+    const currentIndex = Math.min(quizState.index || 0, total - 1);
+    const currentSoal = quiz.soal[currentIndex];
+    const selectedAnswer = quizState.answers?.[currentSoal.id];
+    const hasAnswered = typeof selectedAnswer === "number";
+    const isCorrect = hasAnswered && selectedAnswer === currentSoal.jawabanIndex;
+    const isFinished = Boolean(quizState.finished);
+
+    if (isFinished) {
+        const score = Number(quizState.score || 0);
+        return `
+            <div class="border rounded-2 p-3 bg-white" data-quiz-root data-module-id="${escapeHtml(modul.id)}">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <h3 class="h6 fw-bold mb-1">Kuis Modul</h3>
+                        <p class="small text-secondary mb-0">${escapeHtml(quiz.deskripsi || "Kuis pemahaman modul.")}</p>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">${total} Soal</span>
+                </div>
+                <div class="alert alert-success mb-3" role="status">
+                    <div class="fw-semibold">Kuis selesai</div>
+                    <div class="small mb-0">Skor kamu: <strong>${score}</strong> dari <strong>${total}</strong> benar.</div>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" data-action="quiz-restart" data-module-id="${escapeHtml(modul.id)}">
+                    Ulangi Kuis
+                </button>
+            </div>
+        `;
+    }
+
+    const optionsHtml = currentSoal.opsi
+        .map((opsi, idx) => {
+            const optionId = `quiz-${escapeHtml(modul.id)}-${escapeHtml(currentSoal.id)}-${idx}`;
+            const checked = selectedAnswer === idx ? "checked" : "";
+            const disabled = hasAnswered ? "disabled" : "";
+            let stateClass = "border";
+            if (hasAnswered && idx === currentSoal.jawabanIndex) {
+                stateClass = "border-success bg-success-subtle";
+            } else if (hasAnswered && idx === selectedAnswer && !isCorrect) {
+                stateClass = "border-danger bg-danger-subtle";
+            }
+            return `
+                <div class="form-check ${stateClass} rounded-2 p-2 ps-4 mb-2">
+                    <input class="form-check-input" type="radio" name="quiz-${escapeHtml(modul.id)}-${escapeHtml(currentSoal.id)}" id="${optionId}" value="${idx}" data-action="quiz-answer" data-module-id="${escapeHtml(modul.id)}" data-question-id="${escapeHtml(currentSoal.id)}" data-option-index="${idx}" ${checked} ${disabled}>
+                    <label class="form-check-label ms-1" for="${optionId}">
+                        <span class="fw-semibold me-1">${String.fromCharCode(65 + idx)}.</span>${escapeHtml(opsi)}
+                    </label>
+                </div>
+            `;
+        })
+        .join("");
+
+    const feedbackHtml = hasAnswered
+        ? `
+            <div class="alert ${isCorrect ? "alert-success" : "alert-warning"} mt-3 mb-0" role="status">
+                <div class="fw-semibold">${isCorrect ? "Benar." : "Belum tepat."}</div>
+                <div class="small">${escapeHtml(currentSoal.pembahasan || "")}</div>
+            </div>
+        `
+        : `<p class="small text-secondary mt-3 mb-0">Pilih jawaban untuk melihat pembahasan.</p>`;
+
+    const isLast = currentIndex >= total - 1;
+    const nextLabel = isLast ? "Lihat Skor" : "Soal Berikutnya";
+
+    return `
+        <div class="border rounded-2 p-3 bg-white" data-quiz-root data-module-id="${escapeHtml(modul.id)}">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    <h3 class="h6 fw-bold mb-1">Kuis Modul</h3>
+                    <p class="small text-secondary mb-0">${escapeHtml(quiz.deskripsi || "Cek pemahamanmu setelah mempelajari bab.")}</p>
+                </div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">${currentIndex + 1}/${total}</span>
+            </div>
+            <div class="progress mb-3" role="progressbar" aria-label="Progres kuis" aria-valuenow="${currentIndex + (hasAnswered ? 1 : 0)}" aria-valuemin="0" aria-valuemax="${total}" style="height: 8px;">
+                <div class="progress-bar" style="width: ${Math.round(((currentIndex + (hasAnswered ? 1 : 0)) / total) * 100)}%;"></div>
+            </div>
+            <p class="fw-semibold mb-3">${currentIndex + 1}. ${escapeHtml(currentSoal.pertanyaan)}</p>
+            <form>
+                ${optionsHtml}
+            </form>
+            ${feedbackHtml}
+            <div class="d-flex justify-content-end mt-3">
+                <button type="button" class="btn btn-primary btn-sm" data-action="quiz-next" data-module-id="${escapeHtml(modul.id)}" ${hasAnswered ? "" : "disabled"}>
+                    ${nextLabel}
+                </button>
+            </div>
+        </div>
+    `;
+}
+
 /**
  * Mengisi konten Modal Pratinjau Silabus sesuai modul yang dipilih.
  * @param {Record<string, any>} modul
@@ -404,7 +510,7 @@ export function renderModuleModal(modul) {
     const toggleBtn = document.getElementById("modal-toggle-target");
 
     if (kodeEl) {
-        kodeEl.textContent = `${modul.subtes.toUpperCase()} • ${modul.kodeSubtes}`;
+        kodeEl.textContent = `${modul.subtes.toUpperCase()} - ${modul.kodeSubtes}`;
     }
 
     if (titleEl) {
@@ -412,19 +518,52 @@ export function renderModuleModal(modul) {
     }
 
     if (bodyEl) {
-        const babItems = modul.daftarBab
-            .map(
-                (bab) => `
-                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
-                        <div>
-                            <div class="fw-semibold">${String(bab.nomor).padStart(2, "0")}. ${escapeHtml(bab.judulBab)}</div>
+        const accordionId = `bab-accordion-${escapeHtml(modul.id)}`;
+        const babItems = (modul.daftarBab || [])
+            .map((bab, idx) => {
+                const itemId = `${accordionId}-${bab.nomor || idx + 1}`;
+                const headingId = `${itemId}-heading`;
+                const collapseId = `${itemId}-collapse`;
+                const isFirst = idx === 0;
+                const videoUrl = bab.videoUrl || "";
+                const videoTitle = bab.videoTitle || `Video ${bab.judulBab || "Bab"}`;
+                const sumber = bab.sumber || "YouTube";
+                const videoBlock = videoUrl
+                    ? `
+                        <div class="ratio ratio-16x9 bg-dark rounded-2 overflow-hidden mb-2">
+                            <iframe
+                                src="${escapeHtml(videoUrl)}"
+                                title="${escapeHtml(videoTitle)}"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen></iframe>
                         </div>
-                        <span class="small text-secondary text-nowrap ms-2">
-                            ${bab.jumlahSoal} soal · ${bab.estimasiMenit} menit
-                        </span>
-                    </li>
-                `
-            )
+                        <div class="small text-secondary">
+                            <span class="fw-semibold">Sumber video:</span> ${escapeHtml(sumber)}
+                        </div>
+                    `
+                    : `<div class="small text-secondary">Video pembelajaran untuk bab ini belum tersedia.</div>`;
+
+                return `
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="${headingId}">
+                            <button class="accordion-button ${isFirst ? "" : "collapsed"} py-3" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}" aria-expanded="${isFirst ? "true" : "false"}" aria-controls="${collapseId}">
+                                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center w-100 gap-1 pe-2">
+                                    <span class="fw-semibold">${String(bab.nomor).padStart(2, "0")}. ${escapeHtml(bab.judulBab)}</span>
+                                    <span class="badge bg-body-secondary text-dark border text-nowrap">${bab.jumlahSoal} soal, ${bab.estimasiMenit} menit</span>
+                                </div>
+                            </button>
+                        </h3>
+                        <div id="${collapseId}" class="accordion-collapse collapse ${isFirst ? "show" : ""}" aria-labelledby="${headingId}" data-bs-parent="#${accordionId}">
+                            <div class="accordion-body">
+                                <p class="small text-secondary mb-2">Tonton video materi bab ini, lalu lanjutkan ke bab berikutnya.</p>
+                                ${videoBlock}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            })
             .join("");
 
         bodyEl.innerHTML = `
@@ -441,14 +580,28 @@ export function renderModuleModal(modul) {
                     `
                     : ""
             }
-            <div class="border-top border-bottom py-2 mb-3 small text-secondary fw-medium">
-                ${modul.jumlahBab} Bab <span class="text-body-tertiary px-1">|</span> ${modul.jumlahSoal} Latihan Soal <span class="text-body-tertiary px-1">|</span> Estimasi ${modul.estimasiJam} Jam <span class="text-body-tertiary px-1">|</span> Tingkat: <strong class="text-dark">${escapeHtml(modul.tingkat)}</strong>
+            <div class="d-flex flex-wrap gap-2 small fw-semibold mb-3">
+                <span class="badge bg-light text-dark border px-3 py-2">${modul.jumlahBab} Bab</span>
+                <span class="badge bg-light text-dark border px-3 py-2">${modul.jumlahSoal} Latihan Soal</span>
+                <span class="badge bg-light text-dark border px-3 py-2">Estimasi ${modul.estimasiJam} Jam</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                    Tingkat: ${escapeHtml(modul.tingkat)}
+                </span>
             </div>
             <p class="text-secondary small mb-3">${escapeHtml(modul.deskripsi)}</p>
-            <h3 class="h6 fw-bold mb-2">Rincian Bab Silabus</h3>
-            <ul class="list-group">
-                ${babItems || '<li class="list-group-item text-secondary small">Belum ada rincian bab.</li>'}
-            </ul>
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <h3 class="h6 fw-bold mb-0">Rincian Bab &amp; Video Pembelajaran</h3>
+                    <span class="small text-secondary">${(modul.daftarBab || []).length} bab</span>
+                </div>
+                <div class="accordion" id="${accordionId}">
+                    ${babItems || '<div class="border rounded-2 p-3 text-secondary small">Belum ada rincian bab.</div>'}
+                </div>
+            </div>
+            <div>
+                <h3 class="h6 fw-bold mb-2">Kuis Pemahaman (Mencakup Semua Bab)</h3>
+                ${renderQuizBlock(modul)}
+            </div>
         `;
     }
 
@@ -460,7 +613,6 @@ export function renderModuleModal(modul) {
         toggleBtn.textContent = saved ? "Hapus dari Target Belajar" : "Simpan ke Target Belajar";
     }
 }
-
 /**
  * Merender badge navbar, progress bar, dan checklist di Offcanvas Target Belajar.
  */
